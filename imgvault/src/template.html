@@ -18,29 +18,16 @@ body{background:var(--paper);color:var(--ink);font-family:ui-monospace,SFMono-Re
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:30px}
 .stat{background:var(--blue);border:4px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:9px 14px;font-weight:900;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#fff}
 .stat b{color:var(--yellow)}
-#q{flex:1;min-width:170px;border:4px solid var(--ink);padding:10px 14px;font:inherit;font-weight:700;background:#fff;box-shadow:inset 3px 3px 0 rgba(0,0,0,.08)}
-#q:focus{outline:3px solid var(--lime);outline-offset:2px}
 .btn{border:4px solid var(--ink);background:var(--pink);color:#fff;font:inherit;font-weight:900;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;padding:10px 16px;box-shadow:5px 5px 0 var(--ink);cursor:pointer}
 .btn:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--ink)}
 .btn:active{transform:none;box-shadow:2px 2px 0 var(--ink)}
-h2{font-size:11px;letter-spacing:3px;text-transform:uppercase;margin:0 0 15px;display:flex;align-items:center;gap:10px}
-h2::after{content:'';flex:1;border-top:4px solid var(--ink)}
-h2 .tag{background:var(--lime);border:3px solid var(--ink);padding:2px 8px;font-size:9px;letter-spacing:1px}
-.kolom{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px;margin-bottom:46px}
-.acard{background:#fff;border:4px solid var(--ink);box-shadow:8px 8px 0 var(--ink);cursor:pointer;overflow:hidden;transition:transform .12s,box-shadow .12s}
-.acard:hover{transform:translate(-3px,-3px);box-shadow:12px 12px 0 var(--ink)}
-.astrip{display:flex;gap:3px;background:var(--ink);padding:3px;border-bottom:4px solid var(--ink)}
-.astrip img{flex:1;min-width:0;width:0;height:118px;object-fit:cover;display:block;border:2px solid var(--ink)}
-.abody{padding:13px 15px}
-.atitle{font-size:14px;font-weight:900;text-transform:uppercase;letter-spacing:-.2px;line-height:1.3}
-.acount{font-size:9px;font-weight:800;color:var(--muted);letter-spacing:2px;margin-top:7px;text-transform:uppercase}
 .daftar{display:flex;flex-direction:column;gap:11px}
 .drow{display:flex;align-items:center;gap:14px;background:#fff;border:4px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:12px 16px;cursor:pointer;transition:transform .12s,box-shadow .12s}
 .drow:hover{transform:translate(-2px,-2px);box-shadow:9px 9px 0 var(--ink)}
 .dnum{background:var(--ink);color:var(--lime);padding:3px 10px;font-size:11px;font-weight:900;letter-spacing:1px;flex:none}
 .dname{flex:1;font-weight:900;font-size:13px;text-transform:uppercase;letter-spacing:-.2px;word-break:break-word}
 .dcount{font-size:9px;font-weight:800;color:var(--muted);letter-spacing:2px;white-space:nowrap;flex:none}
-.empty{border:4px dashed var(--ink);padding:26px;text-align:center;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-size:11px}
+@media(max-width:560px){.pgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.pcard img{height:130px}}
 .panel{position:fixed;inset:0;z-index:50;display:none}
 .panel.on{display:block}
 .pback{position:absolute;inset:0;background:rgba(20,20,20,.62)}
@@ -61,7 +48,6 @@ h2 .tag{background:var(--lime);border:3px solid var(--ink);padding:2px 8px;font-
 .pmeta{margin-top:15px;text-align:center;font-size:10px;font-weight:800;letter-spacing:1px;color:var(--muted);text-transform:uppercase;word-break:break-word}
 .pnav{display:flex;gap:10px;justify-content:center;margin-top:15px;flex-wrap:wrap}
 footer{margin-top:54px;text-align:center;font-size:9px;letter-spacing:2.5px;color:var(--muted);text-transform:uppercase}
-@media(max-width:560px){.astrip img{height:86px}.pgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.pcard img{height:130px}}
 </style>
 </head>
 <body>
@@ -73,14 +59,9 @@ footer{margin-top:54px;text-align:center;font-size:9px;letter-spacing:2.5px;colo
 
 <div class="bar">
   <div class="stat"><b>__COUNT_ALBUM__</b> album · <b>__COUNT_PHOTO__</b> foto · <b>__TOTAL__</b></div>
-  <input id="q" type="search" placeholder="cari album..." autocomplete="off">
   <button class="btn" id="acak" type="button">acak daftar</button>
 </div>
 
-<h2>kolom <span class="tag">album</span></h2>
-<main id="kolom" class="kolom"></main>
-
-<h2>daftar <span class="tag">acak</span></h2>
 <section id="daftar" class="daftar"></section>
 
 <footer>imgvault · dibangun dengan rust</footer>
@@ -102,7 +83,7 @@ footer{margin-top:54px;text-align:center;font-size:9px;letter-spacing:2.5px;colo
 'use strict';
 const DATA = JSON.parse(document.getElementById('data').textContent);
 const $ = id => document.getElementById(id);
-const kolom = $('kolom'), daftar = $('daftar'), panel = $('panel'), pbody = $('pbody'),
+const daftar = $('daftar'), panel = $('panel'), pbody = $('pbody'),
       ptitle = $('ptitle'), ptop = $('ptop');
 let cur = -1, idx = -1, mode = 'grid';
 
@@ -125,34 +106,6 @@ function acak() {
     [a[i], a[j]] = [a[j], a[i]];
   }
   return a;
-}
-
-function preview(a, n) {
-  const box = el('div', 'astrip');
-  a.photos.slice(0, n).forEach(p => {
-    const im = el('img');
-    im.src = p.thumb; im.alt = p.name; im.loading = 'lazy'; im.decoding = 'async';
-    box.appendChild(im);
-  });
-  return box;
-}
-
-function renderKolom(q) {
-  kolom.textContent = '';
-  let shown = 0;
-  DATA.forEach((a, i) => {
-    if (q && !a.name.toLowerCase().includes(q)) return;
-    shown++;
-    const card = el('figure', 'acard');
-    card.appendChild(preview(a, 3));
-    const body = el('figcaption', 'abody');
-    body.appendChild(el('div', 'atitle', a.name));
-    body.appendChild(el('div', 'acount', a.photos.length + ' foto · ' + kb(total(a))));
-    card.appendChild(body);
-    card.addEventListener('click', () => buka(i));
-    kolom.appendChild(card);
-  });
-  if (!shown) kolom.appendChild(el('div', 'empty', 'tidak ada album yang cocok'));
 }
 
 function renderDaftar() {
@@ -228,7 +181,6 @@ function tutup() {
 $('pclose').addEventListener('click', tutup);
 $('pback').addEventListener('click', tutup);
 $('acak').addEventListener('click', renderDaftar);
-$('q').addEventListener('input', e => renderKolom(e.target.value.trim().toLowerCase()));
 
 document.addEventListener('keydown', e => {
   if (!panel.classList.contains('on')) return;
@@ -241,7 +193,6 @@ document.addEventListener('keydown', e => {
   }
 });
 
-renderKolom('');
 renderDaftar();
 </script>
 </body>
