@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GALLERY VAULT</title>
+<meta name="description" content="Kumpulan album gambar — klik album untuk membuka fotonya.">
+<style>
+:root{--paper:#FFF8E7;--ink:#141414;--yellow:#FFE14D;--orange:#FF8A3D;--pink:#FF5D8F;--blue:#4D79FF;--lime:#B8F14D;--muted:#6b6b6b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;line-height:1.5}
+::selection{background:var(--yellow)}
+.wrap{max-width:1240px;margin:0 auto;padding:28px 20px 80px}
+.mast{background:var(--ink);color:var(--paper);padding:26px 24px;transform:rotate(-.7deg);box-shadow:10px 10px 0 var(--orange);margin-bottom:26px}
+.mast h1{font-family:'Archivo Black','Arial Black',system-ui,sans-serif;font-size:clamp(26px,5vw,44px);letter-spacing:-1.5px;text-transform:uppercase;line-height:1}
+.mast h1 em{color:var(--lime);font-style:normal}
+.mast .sub{margin-top:9px;font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:var(--yellow)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:30px}
+.stat{background:var(--blue);border:4px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:9px 14px;font-weight:900;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#fff}
+.stat b{color:var(--yellow)}
+#q{flex:1;min-width:170px;border:4px solid var(--ink);padding:10px 14px;font:inherit;font-weight:700;background:#fff;box-shadow:inset 3px 3px 0 rgba(0,0,0,.08)}
+#q:focus{outline:3px solid var(--lime);outline-offset:2px}
+.btn{border:4px solid var(--ink);background:var(--pink);color:#fff;font:inherit;font-weight:900;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;padding:10px 16px;box-shadow:5px 5px 0 var(--ink);cursor:pointer}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--ink)}
+.btn:active{transform:none;box-shadow:2px 2px 0 var(--ink)}
+h2{font-size:11px;letter-spacing:3px;text-transform:uppercase;margin:0 0 15px;display:flex;align-items:center;gap:10px}
+h2::after{content:'';flex:1;border-top:4px solid var(--ink)}
+h2 .tag{background:var(--lime);border:3px solid var(--ink);padding:2px 8px;font-size:9px;letter-spacing:1px}
+.kolom{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px;margin-bottom:46px}
+.acard{background:#fff;border:4px solid var(--ink);box-shadow:8px 8px 0 var(--ink);cursor:pointer;overflow:hidden;transition:transform .12s,box-shadow .12s}
+.acard:hover{transform:translate(-3px,-3px);box-shadow:12px 12px 0 var(--ink)}
+.astrip{display:flex;gap:3px;background:var(--ink);padding:3px;border-bottom:4px solid var(--ink)}
+.astrip img{flex:1;min-width:0;width:0;height:118px;object-fit:cover;display:block;border:2px solid var(--ink)}
+.abody{padding:13px 15px}
+.atitle{font-size:14px;font-weight:900;text-transform:uppercase;letter-spacing:-.2px;line-height:1.3}
+.acount{font-size:9px;font-weight:800;color:var(--muted);letter-spacing:2px;margin-top:7px;text-transform:uppercase}
+.daftar{display:flex;flex-direction:column;gap:11px}
+.drow{display:flex;align-items:center;gap:14px;background:#fff;border:4px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:12px 16px;cursor:pointer;transition:transform .12s,box-shadow .12s}
+.drow:hover{transform:translate(-2px,-2px);box-shadow:9px 9px 0 var(--ink)}
+.dnum{background:var(--ink);color:var(--lime);padding:3px 10px;font-size:11px;font-weight:900;letter-spacing:1px;flex:none}
+.dname{flex:1;font-weight:900;font-size:13px;text-transform:uppercase;letter-spacing:-.2px;word-break:break-word}
+.dcount{font-size:9px;font-weight:800;color:var(--muted);letter-spacing:2px;white-space:nowrap;flex:none}
+.empty{border:4px dashed var(--ink);padding:26px;text-align:center;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-size:11px}
+.panel{position:fixed;inset:0;z-index:50;display:none}
+.panel.on{display:block}
+.pback{position:absolute;inset:0;background:rgba(20,20,20,.62)}
+.pbox{position:absolute;left:50%;top:0;transform:translate(-50%,-103%);width:min(1100px,94vw);max-height:92vh;overflow:auto;background:var(--paper);border:4px solid var(--ink);box-shadow:0 16px 0 rgba(0,0,0,.55);transition:transform .45s cubic-bezier(.16,1,.3,1)}
+.panel.on .pbox{transform:translate(-50%,0)}
+.phead{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:14px;background:var(--ink);color:var(--paper);padding:14px 18px;border-bottom:4px solid var(--ink)}
+.phead .t{font-weight:900;font-size:14px;text-transform:uppercase;letter-spacing:-.2px;line-height:1.25}
+.phead .m{font-size:9px;letter-spacing:2px;color:var(--yellow);text-transform:uppercase;margin-top:3px}
+.px{flex:none;background:var(--pink);border:3px solid var(--paper);color:#fff;font:inherit;font-weight:900;font-size:11px;letter-spacing:1px;text-transform:uppercase;padding:7px 12px;cursor:pointer}
+.px:hover{background:var(--orange)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;padding:18px}
+.pcard{border:4px solid var(--ink);background:#fff;cursor:pointer;box-shadow:5px 5px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.pcard:hover{transform:translate(-2px,-2px);box-shadow:9px 9px 0 var(--ink)}
+.pcard img{width:100%;height:190px;object-fit:cover;display:block;border-bottom:4px solid var(--ink)}
+.pcard .cap{padding:8px 11px;font-size:9px;font-weight:800;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+.psingle{padding:20px}
+.psingle img{display:block;max-width:100%;max-height:66vh;margin:0 auto;border:4px solid var(--ink);box-shadow:10px 10px 0 var(--ink)}
+.pmeta{margin-top:15px;text-align:center;font-size:10px;font-weight:800;letter-spacing:1px;color:var(--muted);text-transform:uppercase;word-break:break-word}
+.pnav{display:flex;gap:10px;justify-content:center;margin-top:15px;flex-wrap:wrap}
+footer{margin-top:54px;text-align:center;font-size:9px;letter-spacing:2.5px;color:var(--muted);text-transform:uppercase}
+@media(max-width:560px){.astrip img{height:86px}.pgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.pcard img{height:130px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="mast">
+  <h1>GALLERY <em>VAULT</em></h1>
+  <p class="sub">// kumpulan album gambar · klik album untuk buka</p>
+</header>
+
+<div class="bar">
+  <div class="stat"><b>__COUNT_ALBUM__</b> album · <b>__COUNT_PHOTO__</b> foto · <b>__TOTAL__</b></div>
+  <input id="q" type="search" placeholder="cari album..." autocomplete="off">
+  <button class="btn" id="acak" type="button">acak daftar</button>
+</div>
+
+<h2>kolom <span class="tag">album</span></h2>
+<main id="kolom" class="kolom"></main>
+
+<h2>daftar <span class="tag">acak</span></h2>
+<section id="daftar" class="daftar"></section>
+
+<footer>imgvault · dibangun dengan rust</footer>
+</div>
+
+<div class="panel" id="panel" aria-hidden="true" role="dialog" aria-modal="true">
+  <div class="pback" id="pback"></div>
+  <div class="pbox">
+    <div class="phead">
+      <div><div class="t" id="ptitle"></div><div class="m" id="ptop"></div></div>
+      <button class="px" id="pclose" type="button">✕ tutup</button>
+    </div>
+    <div id="pbody"></div>
+  </div>
+</div>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+'use strict';
+const DATA = JSON.parse(document.getElementById('data').textContent);
+const $ = id => document.getElementById(id);
+const kolom = $('kolom'), daftar = $('daftar'), panel = $('panel'), pbody = $('pbody'),
+      ptitle = $('ptitle'), ptop = $('ptop');
+let cur = -1, idx = -1, mode = 'grid';
+
+const kb = b => b < 1024 ? b + ' B' : b < 1048576 ? (b / 1024).toFixed(1) + ' KB' : (b / 1048576).toFixed(1) + ' MB';
+const pad = n => String(n).padStart(2, '0');
+const total = a => a.photos.reduce((s, p) => s + p.size, 0);
+
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+}
+
+// urutan acak: Fisher-Yates atas indeks asli
+function acak() {
+  const a = DATA.map((_, i) => i);
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function preview(a, n) {
+  const box = el('div', 'astrip');
+  a.photos.slice(0, n).forEach(p => {
+    const im = el('img');
+    im.src = p.thumb; im.alt = p.name; im.loading = 'lazy'; im.decoding = 'async';
+    box.appendChild(im);
+  });
+  return box;
+}
+
+function renderKolom(q) {
+  kolom.textContent = '';
+  let shown = 0;
+  DATA.forEach((a, i) => {
+    if (q && !a.name.toLowerCase().includes(q)) return;
+    shown++;
+    const card = el('figure', 'acard');
+    card.appendChild(preview(a, 3));
+    const body = el('figcaption', 'abody');
+    body.appendChild(el('div', 'atitle', a.name));
+    body.appendChild(el('div', 'acount', a.photos.length + ' foto · ' + kb(total(a))));
+    card.appendChild(body);
+    card.addEventListener('click', () => buka(i));
+    kolom.appendChild(card);
+  });
+  if (!shown) kolom.appendChild(el('div', 'empty', 'tidak ada album yang cocok'));
+}
+
+function renderDaftar() {
+  daftar.textContent = '';
+  acak().forEach((i, k) => {
+    const a = DATA[i];
+    const row = el('div', 'drow');
+    row.appendChild(el('span', 'dnum', pad(k + 1)));
+    row.appendChild(el('span', 'dname', a.name));
+    row.appendChild(el('span', 'dcount', a.photos.length + ' foto'));
+    row.addEventListener('click', () => buka(i));
+    daftar.appendChild(row);
+  });
+}
+
+function buka(i) {
+  cur = i; idx = -1; mode = 'grid';
+  const a = DATA[cur];
+  ptitle.textContent = a.name;
+  ptop.textContent = a.photos.length + ' foto · ' + kb(total(a));
+  grid();
+  panel.classList.add('on');
+  panel.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+  pbody.scrollTop = 0;
+}
+
+function grid() {
+  mode = 'grid';
+  const a = DATA[cur];
+  pbody.textContent = '';
+  const g = el('div', 'pgrid');
+  a.photos.forEach((p, k) => {
+    const card = el('figure', 'pcard');
+    const im = el('img');
+    im.src = p.thumb; im.alt = p.name; im.loading = 'lazy'; im.decoding = 'async';
+    card.appendChild(im);
+    card.appendChild(el('figcaption', 'cap', p.w + '×' + p.h + ' · ' + kb(p.size)));
+    card.addEventListener('click', () => foto(k));
+    g.appendChild(card);
+  });
+  pbody.appendChild(g);
+}
+
+function foto(k) {
+  mode = 'photo'; idx = k;
+  const a = DATA[cur], p = a.photos[k];
+  pbody.textContent = '';
+  const box = el('div', 'psingle');
+  const im = el('img');
+  im.src = p.src; im.alt = p.name;
+  box.appendChild(im);
+  box.appendChild(el('div', 'pmeta', pad(k + 1) + ' / ' + pad(a.photos.length) + ' — ' + p.name + ' — ' + p.w + '×' + p.h + ' — ' + kb(p.size)));
+  const nav = el('div', 'pnav');
+  const prev = el('button', 'btn', '← sebelumnya');
+  const next = el('button', 'btn', 'selanjutnya →');
+  prev.type = next.type = 'button';
+  prev.addEventListener('click', () => foto((idx - 1 + a.photos.length) % a.photos.length));
+  next.addEventListener('click', () => foto((idx + 1) % a.photos.length));
+  nav.append(prev, next);
+  box.appendChild(nav);
+  pbody.appendChild(box);
+  pbody.scrollTop = 0;
+}
+
+function tutup() {
+  panel.classList.remove('on');
+  panel.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+  cur = -1;
+}
+
+$('pclose').addEventListener('click', tutup);
+$('pback').addEventListener('click', tutup);
+$('acak').addEventListener('click', renderDaftar);
+$('q').addEventListener('input', e => renderKolom(e.target.value.trim().toLowerCase()));
+
+document.addEventListener('keydown', e => {
+  if (!panel.classList.contains('on')) return;
+  const n = DATA[cur].photos.length;
+  if (e.key === 'Escape') {
+    if (mode === 'photo') grid(); else tutup();
+  } else if (mode === 'photo' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+    e.preventDefault();
+    foto((idx + (e.key === 'ArrowLeft' ? -1 : 1) + n) % n);
+  }
+});
+
+renderKolom('');
+renderDaftar();
+</script>
+</body>
+</html>

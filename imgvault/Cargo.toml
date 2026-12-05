@@ -1,0 +1,16 @@
+[package]
+name = "imgvault"
+version = "1.0.0"
+edition = "2021"
+description = "Generator album gambar statis -> index.html siap GitHub Pages"
+
+[dependencies]
+image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
+
+[dev-dependencies]
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+lto = true
+strip = true
