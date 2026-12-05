@@ -17,7 +17,8 @@ THUMB= os.path.join(ROOT, 'thumb')
 OUT  = os.path.join(ROOT, 'index.html')
 EXT  = {'.jpg', '.jpeg', '.png', '.webp', '.gif', '.avif', '.bmp'}
 THUMB_W = 720
-TITLE = 'GALLERY VAULT'
+NAME  = 'HAI YANG SHI YOU 902'
+DATE  = '5 Desember 2026'
 
 def slug(s):
     s = os.path.splitext(s)[0].lower()
@@ -66,7 +67,8 @@ def main():
     total = sum(i['size'] for i in items)
     data = json.dumps(items, ensure_ascii=False, separators=(',', ':'))
     html = TEMPLATE.replace('__DATA__', data) \
-                   .replace('__TITLE__', TITLE) \
+                   .replace('__NAME__', NAME) \
+                   .replace('__DATE__', DATE) \
                    .replace('__COUNT__', str(len(items))) \
                    .replace('__TOTAL__', human(total))
     open(OUT, 'w', encoding='utf-8').write(html)
@@ -78,7 +80,7 @@ TEMPLATE = r'''<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>__TITLE__</title>
+<title>__NAME__ — __DATE__</title>
 <style>
 :root{--ink:#0a0a0a;--paper:#FFF8E7;--yellow:#FFD500;--orange:#FF4B00;
       --pink:#FF7EB6;--blue:#0057FF;--lime:#B4FF39}
@@ -89,6 +91,16 @@ body{background:var(--paper);color:var(--ink);
   padding:24px 18px 70px;line-height:1.5}
 h1,h2,.btn,.tag{font-family:"Archivo Black","Arial Black",system-ui,sans-serif}
 .wrap{max-width:1240px;margin:0 auto}
+
+/* name plate */
+.plate{background:var(--yellow);border:4px solid var(--ink);box-shadow:8px 8px 0 var(--ink);
+  padding:13px 18px;margin-bottom:20px;transform:rotate(.6deg);
+  display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between}
+.plate .nm{font-size:clamp(19px,3.8vw,32px);letter-spacing:-.8px;
+  text-transform:uppercase;line-height:1.05}
+.plate .dt{background:var(--ink);color:var(--lime);font-size:10.5px;font-weight:800;
+  letter-spacing:2px;text-transform:uppercase;padding:6px 11px;
+  border:3px solid var(--ink);white-space:nowrap}
 
 /* masthead */
 .mast{background:var(--ink);color:var(--paper);border:4px solid var(--ink);
@@ -172,6 +184,10 @@ figcaption span{font-size:10px;letter-spacing:1.1px;color:#5a5a5a;font-weight:70
 </head>
 <body>
 <div class="wrap">
+<div class="plate">
+  <span class="nm">__NAME__</span>
+  <span class="dt">__DATE__</span>
+</div>
 <header class="mast">
   <div>
     <h1>GALLERY <em>VAULT</em></h1>

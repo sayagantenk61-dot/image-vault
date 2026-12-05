@@ -33,6 +33,18 @@ python3 -c "import PIL" || /home/container/jb/venv/bin/python build_gallery.py
 | manifest | JSON ditanam langsung di `index.html` (tanpa fetch, aman dari CORS) |
 | output | `index.html` single file |
 
+## Ubah nama & tanggal
+
+Edit dua baris di atas `build_gallery.py`, lalu rebuild:
+
+```python
+NAME = 'HAI YANG SHI YOU 902'
+DATE = '5 Desember 2026'
+```
+
+`NAME` tampil di plat kuning paling atas + `<title>`; `DATE` tampil di badge
+hitam di sebelahnya.
+
 ## Fitur halaman
 
 - Grid masonry responsif; kartu pertama jadi featured (span 2 kolom)
