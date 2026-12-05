@@ -45,6 +45,17 @@ DATE = '5 Desember 2026'
 `NAME` tampil di plat kuning paling atas + `<title>`; `DATE` tampil di badge
 hitam di sebelahnya.
 
+## Verifikasi
+
+```bash
+python3 verify.py     # exit 0 = semua lulus
+```
+
+Build dijalankan di temp dir — `index.html` repo **tidak** disentuh.
+Menguji: output (nama/tanggal/manifest), escape HTML (NAME, DATE, nama file),
+substitusi konstanta, struktur (JS syntax, CSS braces, tag balance), dan
+regresi (idempotensi, thumb, slug, alpha, file rusak, img kosong).
+
 ## Fitur halaman
 
 - Grid masonry responsif; kartu pertama jadi featured (span 2 kolom)
