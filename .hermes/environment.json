@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "recipe": {
+    "name": "Rust crate imgvault + halaman statis",
+    "kind": "cargo",
+    "bootstrap": [],
+    "build": [
+      "cd imgvault && cargo build --release",
+      "./imgvault/target/release/imgvault build --root . --out index.html"
+    ],
+    "test": [
+      "cd imgvault && cargo test"
+    ],
+    "start": null,
+    "port": null,
+    "readinessPath": null,
+    "evidence": [
+      "imgvault/Cargo.toml",
+      "imgvault/src/main.rs (9 unit test)",
+      "Output statis: index.html, tidak ada server"
+    ]
+  }
+}

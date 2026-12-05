@@ -43,12 +43,14 @@ Opsi build:
 ## Verifikasi
 
 ```bash
-cd imgvault && cargo test
+make test      # = cd imgvault && cargo test
 ```
 
-8 tes: escape JSON, percent-encode, format byte, scan album + thumbnail,
-alpha diratakan ke warna kertas, album kosong ditolak, `albums/` hilang
-ditolak, render menghasilkan HTML.
+9 tes: escape JSON (termasuk `</script>` tidak boleh memotong manifest),
+percent-encode, format byte, scan album + thumbnail, alpha diratakan ke warna
+kertas, album kosong ditolak, `albums/` hilang ditolak, render menghasilkan HTML.
+
+`make build` = build generator + regenerate `index.html`.
 
 ## Halaman
 

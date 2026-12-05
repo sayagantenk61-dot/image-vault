@@ -51,6 +51,13 @@ fn json_escape(s: &str) -> String {
             '\n' => out.push_str("\\n"),
             '\r' => out.push_str("\\r"),
             '\t' => out.push_str("\\t"),
+            // JSON ini ditanam di dalam <script>: '<' mentah bisa menutup tag
+            // lebih awal (</script>) dan memotong manifest. Escape ke \u.
+            '<' => out.push_str("\\u003c"),
+            '>' => out.push_str("\\u003e"),
+            '&' => out.push_str("\\u0026"),
+            '\u{2028}' => out.push_str("\\u2028"),
+            '\u{2029}' => out.push_str("\\u2029"),
             c if (c as u32) < 0x20 => out.push_str(&format!("\\u{:04x}", c as u32)),
             c => out.push(c),
         }
@@ -386,11 +393,26 @@ mod tests {
     }
 
     #[test]
-    fn escape_json() {
+    fn json_escape_dasar() {
         assert_eq!(json_escape("a\"b\\c\nd"), "\"a\\\"b\\\\c\\nd\"");
         assert_eq!(json_escape("\t"), "\"\\t\"");
         assert_eq!(json_escape("\u{1}"), "\"\\u0001\"");
         assert_eq!(json_escape("über ✓"), "\"über ✓\"");
+    }
+
+    /// JSON ditanam di dalam <script>: '<' mentah memotong tag lebih awal.
+    #[test]
+    fn json_tidak_menutup_script() {
+        let j = json_escape("</script><img onerror=x>");
+        assert!(!j.contains('<'), "tidak boleh ada '<' mentah: {j}");
+        assert!(!j.contains('>'), "tidak boleh ada '>' mentah: {j}");
+        assert_eq!(j, "\"\\u003c/script\\u003e\\u003cimg onerror=x\\u003e\"");
+        // tetap JSON valid setelah di-decode
+        let back: String = serde_json::from_str(&j).unwrap();
+        assert_eq!(back, "</script><img onerror=x>");
+        // ampersand & separator baris unicode
+        assert_eq!(json_escape("a&b"), "\"a\\u0026b\"");
+        assert_eq!(json_escape("\u{2028}"), "\"\\u2028\"");
     }
 
     #[test]
