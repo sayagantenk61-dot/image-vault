@@ -4,7 +4,12 @@
 Tambah gambar: taruh file di img/, jalankan `python3 build_gallery.py`.
 """
 import json, os, re, sys
-from PIL import Image
+try:
+    from PIL import Image
+except ImportError:
+    sys.exit('butuh Pillow: jalankan dengan interpreter yang punya PIL\n'
+             '  contoh: /home/container/jb/venv/bin/python build_gallery.py\n'
+             '  atau  : pip install Pillow')
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 IMG  = os.path.join(ROOT, 'img')

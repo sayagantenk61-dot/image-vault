@@ -17,6 +17,13 @@ python3 build_gallery.py
 git add -A && git commit -m "tambah gambar" && git push
 ```
 
+Butuh **Pillow**. Kalau `python3` di sistem belum punya PIL, builder berhenti
+dengan pesan jelas — pakai interpreter yang punya:
+
+```bash
+python3 -c "import PIL" || /home/container/jb/venv/bin/python build_gallery.py
+```
+
 `build_gallery.py` melakukan:
 
 | Langkah | Detail |
