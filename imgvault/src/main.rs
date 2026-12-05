@@ -13,6 +13,8 @@ use std::io::BufWriter;
 use std::path::{Path, PathBuf};
 use std::process;
 
+mod sha;
+
 use image::codecs::jpeg::JpegEncoder;
 use image::imageops::FilterType;
 use image::{DynamicImage, Rgb, RgbImage};
@@ -269,6 +271,33 @@ fn json_albums(albums: &[Album]) -> String {
 
 const TEMPLATE: &str = include_str!("template.html");
 
+/// Password gate: hash dikirim ke HTML, plaintext tidak pernah.
+/// Sumber: env IMGVAULT_PASSWORD, atau file `<root>/.imgvault-pass`
+/// (gitignored) — supaya password tidak ikut ter-commit ke repo publik.
+fn album_password(root: &Path) -> Result<String, String> {
+    if let Ok(p) = env::var("IMGVAULT_PASSWORD") {
+        let p = p.trim().to_string();
+        if !p.is_empty() {
+            return Ok(p);
+        }
+    }
+    let f = root.join(".imgvault-pass");
+    match fs::read_to_string(&f) {
+        Ok(s) => {
+            let p = s.trim().to_string();
+            if p.is_empty() {
+                Err(format!("{}: kosong", f.display()))
+            } else {
+                Ok(p)
+            }
+        }
+        Err(_) => Err(
+            "password belum diset: buat .imgvault-pass di root atau set IMGVAULT_PASSWORD"
+                .to_string(),
+        ),
+    }
+}
+
 fn render(
     albums: &[Album],
     out: &Path,
@@ -276,8 +305,11 @@ fn render(
     count_photo: usize,
     total: u64,
 ) -> Result<(), String> {
+    let root = out.parent().unwrap_or_else(|| Path::new("."));
+    let passhash = sha::hex(&album_password(root)?);
     let html = TEMPLATE
         .replace("__DATA__", &json_albums(albums))
+        .replace("__PASSHASH__", &passhash)
         .replace("__COUNT_ALBUM__", &count_album.to_string())
         .replace("__COUNT_PHOTO__", &count_photo.to_string())
         .replace("__TOTAL__", &human(total));
@@ -517,13 +549,26 @@ mod tests {
         let album = root.join("albums").join("satu");
         fs::create_dir_all(&album).unwrap();
         fs::copy(fixture("satu.png", 100, 80, false), album.join("satu.png")).unwrap();
+        fs::write(root.join(".imgvault-pass"), "rahasia-test\n").unwrap();
         let albums = scan_albums(&root, 720, 82).unwrap();
         let out = root.join("index.html");
         render(&albums, &out, albums.len(), 1, 1234).unwrap();
         let h = fs::read_to_string(&out).unwrap();
         assert!(h.contains("<!doctype html>"));
         assert!(!h.contains("__DATA__"), "placeholder habis");
+        assert!(!h.contains("__PASSHASH__"), "passhash terisi");
         assert!(h.contains("satu.png"), "manifest terbenam");
+        assert!(!h.contains("rahasia-test"), "plaintext password bocor ke html");
+        assert!(h.contains(&sha::hex("rahasia-test")), "hash sha256 terbenam");
+        fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn password_hilang_ditolak() {
+        let root = std::env::temp_dir().join(format!("imgvault-nopass-{}", std::process::id()));
+        fs::create_dir_all(&root).unwrap();
+        let err = album_password(&root).unwrap_err();
+        assert!(err.contains(".imgvault-pass"), "pesan menunjuk sumber: {err}");
         fs::remove_dir_all(&root).unwrap();
     }
 }

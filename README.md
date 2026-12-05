@@ -40,13 +40,24 @@ Opsi build:
 | `--thumb-max N` | `720` | lebar maksimum thumbnail |
 | `--quality N` | `82` | kualitas JPEG thumbnail |
 
+## Password gate
+
+Album terkunci: klik album → pop-up password dulu; benar → foto tampil, salah →
+notif `SALAH PASSWORD!! SILAHKAN CHAT DEV WEB WHATSAPP: wa.me/...`.
+
+- Password **tidak ikut ter-publish**: disimpan di `.imgvault-pass` (gitignored)
+  atau env `IMGVAULT_PASSWORD`; yang masuk HTML cuma **hash SHA-256**-nya.
+- Modul `src/sha.rs` (Rust) menghitung hash saat build; halaman membandingkan
+  input lewat `sha256hex()` bawaan halaman (pure JS, tanpa dependensi).
+- Set/ganti password: tulis nilai baru ke `.imgvault-pass`, build ulang.
+
 ## Verifikasi
 
 ```bash
-make test      # = cd imgvault && cargo test
+cd imgvault && cargo test
 ```
 
-9 tes: escape JSON (termasuk `</script>` tidak boleh memotong manifest),
+12 tes: vektor NIST SHA-256, escape JSON (`</script>` tidak memotong manifest),
 percent-encode, format byte, scan album + thumbnail, alpha diratakan ke warna
 kertas, album kosong ditolak, `albums/` hilang ditolak, render menghasilkan HTML.
 
