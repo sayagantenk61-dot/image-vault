@@ -3,7 +3,7 @@
 
 Tambah gambar: taruh file di img/, jalankan `python3 build_gallery.py`.
 """
-import json, os, re, sys
+import html, json, os, re, sys
 try:
     from PIL import Image
 except ImportError:
@@ -19,6 +19,8 @@ EXT  = {'.jpg', '.jpeg', '.png', '.webp', '.gif', '.avif', '.bmp'}
 THUMB_W = 720
 NAME  = 'HAI YANG SHI YOU 902'
 DATE  = '5 Desember 2026'
+
+def esc(s): return html.escape(str(s), quote=True)
 
 def slug(s):
     s = os.path.splitext(s)[0].lower()
@@ -67,8 +69,8 @@ def main():
     total = sum(i['size'] for i in items)
     data = json.dumps(items, ensure_ascii=False, separators=(',', ':'))
     html = TEMPLATE.replace('__DATA__', data) \
-                   .replace('__NAME__', NAME) \
-                   .replace('__DATE__', DATE) \
+                   .replace('__NAME__', esc(NAME)) \
+                   .replace('__DATE__', esc(DATE)) \
                    .replace('__COUNT__', str(len(items))) \
                    .replace('__TOTAL__', human(total))
     open(OUT, 'w', encoding='utf-8').write(html)
@@ -248,10 +250,20 @@ figcaption span{font-size:10px;letter-spacing:1.1px;color:#5a5a5a;font-weight:70
       f.className = 'card' + (i === 0 && view.length > 2 ? ' feat' : '');
       f.tabIndex = 0;
       f.dataset.i = i;
-      f.innerHTML =
-        '<div class="ph"><span class="n">' + pad(i + 1) + '</span>' +
-        '<img src="' + it.thumb + '" alt="' + it.name.replace(/"/g,'') + '" loading="lazy" decoding="async"></div>' +
-        '<figcaption><b>' + it.name + '</b><span>' + it.w + '×' + it.h + ' · ' + kb(it.size) + '</span></figcaption>';
+      const ph = document.createElement('div');
+      ph.className = 'ph';
+      const num = document.createElement('span');
+      num.className = 'n'; num.textContent = pad(i + 1);
+      const img = document.createElement('img');
+      img.src = it.thumb; img.alt = it.name;
+      img.loading = 'lazy'; img.decoding = 'async';
+      ph.append(num, img);
+      const cap = document.createElement('figcaption');
+      const nm = document.createElement('b'); nm.textContent = it.name;
+      const meta = document.createElement('span');
+      meta.textContent = it.w + '×' + it.h + ' · ' + kb(it.size);
+      cap.append(nm, meta);
+      f.append(ph, cap);
       f.addEventListener('click', () => open(i));
       f.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(i); } });
       grid.appendChild(f);

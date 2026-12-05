@@ -171,10 +171,20 @@ figcaption span{font-size:10px;letter-spacing:1.1px;color:#5a5a5a;font-weight:70
       f.className = 'card' + (i === 0 && view.length > 2 ? ' feat' : '');
       f.tabIndex = 0;
       f.dataset.i = i;
-      f.innerHTML =
-        '<div class="ph"><span class="n">' + pad(i + 1) + '</span>' +
-        '<img src="' + it.thumb + '" alt="' + it.name.replace(/"/g,'') + '" loading="lazy" decoding="async"></div>' +
-        '<figcaption><b>' + it.name + '</b><span>' + it.w + '×' + it.h + ' · ' + kb(it.size) + '</span></figcaption>';
+      const ph = document.createElement('div');
+      ph.className = 'ph';
+      const num = document.createElement('span');
+      num.className = 'n'; num.textContent = pad(i + 1);
+      const img = document.createElement('img');
+      img.src = it.thumb; img.alt = it.name;
+      img.loading = 'lazy'; img.decoding = 'async';
+      ph.append(num, img);
+      const cap = document.createElement('figcaption');
+      const nm = document.createElement('b'); nm.textContent = it.name;
+      const meta = document.createElement('span');
+      meta.textContent = it.w + '×' + it.h + ' · ' + kb(it.size);
+      cap.append(nm, meta);
+      f.append(ph, cap);
       f.addEventListener('click', () => open(i));
       f.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(i); } });
       grid.appendChild(f);
